@@ -1,15 +1,19 @@
-# Level 3 Workspace — Live Prompt-Driven Object Segmentation & Localization
+# Prompt-driven Vision Pipeline
 
-This directory is reserved for **Level 3 (Independent Computer Vision Task)** — open [`assessment/level-03/TASK.md`](../../assessment/level-03/TASK.md) for the full problem statement, constraints, and expected outputs.
+## Setup
+Use Python 3.10+ and install `pip install -r requirements.txt`.
+Copy `.env.example` to `.env` and set `VISION_API_URL`, `VISION_API_KEY`, and `VISION_MODEL`.
+The API adapter expects an OpenAI-compatible chat-completions endpoint returning JSON with `bbox:[x,y,w,h]` and optional `present:false`.
 
-Level 3 is **independent of the ATLAS-6R simulator** and has **no automated `npm run validate` check** — it is evaluated live with an unseen video or frame stream, a plain-English object description, and an evaluator-supplied VLM/LLM API key.
+## Run
+Video: `python runner.py --prompt "the red mug" --video sample.mp4 --preview`
+Webcam: `python runner.py --prompt "the red mug" --live 0 --preview`
+Frame directory: `python runner.py --prompt "the red mug" --live ./frames --offline`
+Offline mode uses a central mock region and is for pipeline tests only; it does not provide arbitrary semantic understanding.
 
-## Suggested Layout
-- `grounder.*` — Pluggable async plain-English VLM/LLM grounding adapter (configured via `VISION_API_URL`, `VISION_API_KEY`, `VISION_MODEL`) + offline/mock test mode
-- `segmenter_tracker.*` — Fast local segmentation, mask propagation, morphological cleaning, and spatial geometry extractor
-- `runner.*` — CLI supporting `--prompt "<description>"` with both `--video <file>` and `--live <camera|frame_dir|stream>`
-- `test_and_benchmark.*` — Synthetic mask-geometry unit test + sample clip run + CPU FPS benchmark
-- `.env.example` — Template of environment variables for evaluator live API drop-in (never commit real API keys)
-- `out/` — Sample `tracks.jsonl` and `annotated.mp4` verification artifacts
+## Outputs
+`out/tracks.jsonl` contains per-frame tracking metrics.
+`out/annotated.mp4` contains mask and geometry overlays.
 
-Update this `README.md` with exact install and run commands so the evaluator can test your pipeline in under 2 minutes.
+## Design
+Grounding executes in a background thread. Local HSV segmentation, morphology, connected-component selection and PCA geometry run in the frame loop. The grounder can be configured without code changes.

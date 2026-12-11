@@ -10,3 +10,11 @@ candidate/experiments/baseline_metrics.json
 .env
 __pycache__/
 *.pyc
+
+candidate/vision/.env
+
+# Local vision credentials and generated outputs
+candidate/vision/.env
+candidate/vision/.venv/
+candidate/vision/out/*
+!candidate/vision/out/.gitkeep
